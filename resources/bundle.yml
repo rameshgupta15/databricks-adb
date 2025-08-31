@@ -14,6 +14,10 @@ resources:
           notebook_task:
             notebook_path: ../src/notebook.ipynb
             source: WORKSPACE
+          compute:
+            # Explicitly specify the environment version
+            environment:
+              environment_type: SERVERLESS
 
       environments:
         - environment_key: default
