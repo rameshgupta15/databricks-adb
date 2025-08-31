@@ -79,9 +79,8 @@ stages:
           displayName: 'Install Databricks CLI'
         - task: AzureCLI@2
           inputs:
-            azureSubscription: ${{ variables.azureSubscription }}
+            azureSubscription: 'Azure-Connection'
+            scriptType: 'bash'
+            scriptLocation: 'inlineScript'
+            inlineScript: 'databricks bundle run -t ${{ variables.Environment }} notebook-job'
             useGlobalConfig: true
-            scriptType: bash
-            scriptLocation: inlineScript
-            inlineScript: |
-              databricks bundle run -t ${{ variables.Environment }} notebook-job
