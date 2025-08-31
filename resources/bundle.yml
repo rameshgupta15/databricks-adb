@@ -1,4 +1,4 @@
-# The main job for Databureau_DevOps_Test.
+# The main job for DevOps_Test.
 resources:
   jobs:
     notebook-job:
