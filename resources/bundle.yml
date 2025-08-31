@@ -6,7 +6,7 @@ resources:
 
       email_notifications:
         on_failure:
-          - rameshprasadgupta@ey.net
+          - rameshprasadgupta@gmail.com
 
       tasks:
       # Notebook tasks has to be included here if needed run the notebook with job
