@@ -28,12 +28,11 @@ stages:
             displayName: 'Install Databricks CLI'
           - task: AzureCLI@2
             inputs:
-              azureSubscription: ${{ variables.azureSubscription }}
+              azureSubscription: 'Azure-Connection'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: 'databricks bundle validate -t ${{ variables.Environment }}'
               useGlobalConfig: true
-              scriptType: bash
-              scriptLocation: inlineScript
-              inlineScript: |
-                databricks bundle validate -t ${{ variables.Environment }}
             displayName: 'Validate bundle'
 
   - stage: Deploy
@@ -59,13 +58,13 @@ stages:
                   displayName: 'Install Databricks CLI'
                 - task: AzureCLI@2
                   inputs:
-                    azureSubscription: ${{ variables.azureSubscription }}
-                    useGlobalConfig: true
-                    scriptType: bash
-                    scriptLocation: inlineScript
+                    azureSubscription: 'Azure-Connection'
+                    scriptType: 'bash'
+                    scriptLocation: 'inlineScript'
                     inlineScript: |
                       echo "Deploying bundle to ${{ variables.Environment }}"
                       databricks bundle deploy -t ${{ variables.Environment }}
+                    useGlobalConfig: true
                   displayName: 'Deploy bundle'
       - job: runjob
         displayName: Run Workflow Job
