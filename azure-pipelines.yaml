@@ -1,0 +1,88 @@
+#Create a Azure Devops pipeline for databricks bundle deployments
+
+trigger: none
+
+variables:
+- name: Environment
+  ${{ if eq(variables['Build.SourceBranchName'], 'main') }}:
+    value: 'Dev'
+    
+- name: azureSubscription
+  ${{ if eq(variables['Build.SourceBranchName'], 'DEV') }}:
+    value: 'Azure-Connection'
+
+stages:
+  - stage: Validate
+    displayName: Validate the Bundle
+    pool: Azure Pipelines
+    jobs:
+      - job: validate
+        displayName: Validate Bundle
+        steps:
+          - checkout: self
+          - script: |
+              if ! command -v databricks &> /dev/null
+              then
+                curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+              fi
+            displayName: 'Install Databricks CLI'
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: ${{ variables.azureSubscription }}
+              useGlobalConfig: true
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                databricks bundle validate -t ${{ variables.Environment }}
+            displayName: 'Validate bundle'
+
+  - stage: Deploy
+    displayName: Deploy & Run the Bundle
+    pool: Azure Pipelines
+    dependsOn: Validate
+    jobs:
+      - deployment: Deploy
+        displayName: 'Deploy Databricks Bundle'
+        pool: Azure Pipelines
+        condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+        environment: Databricks${{ variables.Environment }}
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: |
+                    if ! command -v databricks &> /dev/null
+                    then
+                      curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+                    fi
+                  displayName: 'Install Databricks CLI'
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: ${{ variables.azureSubscription }}
+                    useGlobalConfig: true
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      echo "Deploying bundle to ${{ variables.Environment }}"
+                      databricks bundle deploy -t ${{ variables.Environment }}
+                  displayName: 'Deploy bundle'
+      - job: runjob
+        displayName: Run Workflow Job
+        dependsOn: Deploy
+        steps:
+        - checkout: self
+        - script: |
+            if ! command -v databricks &> /dev/null
+            then
+              curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+            fi
+          displayName: 'Install Databricks CLI'
+        - task: AzureCLI@2
+          inputs:
+            azureSubscription: ${{ variables.azureSubscription }}
+            useGlobalConfig: true
+            scriptType: bash
+            scriptLocation: inlineScript
+            inlineScript: |
+              databricks bundle run -t ${{ variables.Environment }} notebook-job

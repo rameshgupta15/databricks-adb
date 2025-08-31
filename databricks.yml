@@ -1,0 +1,29 @@
+# This is a Databricks asset bundle definition for Databureau_DevOps_Test.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: DemoDatabricks
+  uuid: 8a58c9f1-fc6c-42bf-9a0e-d889efa26d3b
+
+include:
+  - resources/*.yml
+
+workspace:
+  root_path: /Shared/${bundle.name}/${bundle.target}
+
+targets:
+  Dev:
+    default: true
+    workspace:
+      host: https://adb-1783165746676931.11.azuredatabricks.net
+
+  QA:
+    workspace:
+      host: https://adb-1614356954465710.10.azuredatabricks.net
+
+  Uat:
+    workspace:
+      host: https://adb-42926757859086918.18.azuredatabricks.net
+
+  Prod:
+    workspace:
+      host: https://adb-4056466755768.8.azuredatabricks.net
