@@ -16,8 +16,8 @@ resources:
             source: WORKSPACE
          environment_key: default
 
-      environments:
-        - environment_key: default
+    environments:
+      - environment_key: default
 
       # job_clusters:
       #   - job_cluster_key: compute_cluster
