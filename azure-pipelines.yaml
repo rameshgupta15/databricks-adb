@@ -44,8 +44,8 @@ stages:
       - deployment: Deploy
         displayName: 'Deploy Databricks Bundle'
         pool: Azure Pipelines
+        environment: dev
         condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
-        environment: Databricks${{ variables.Environment }}
         strategy:
           runOnce:
             deploy:
